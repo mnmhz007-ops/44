@@ -109,7 +109,7 @@ export function Dashboard() {
                     {student === students[students.length - 1]
                       ? "محمد عبدالله"
                       : student.name === "أحمد محمود"
-                        ? "خالد عبدالل"
+                        ? "خالد عبدالله"
                         : student.name}
                   </h4>
                   <p className="text-xs text-slate-500">{student.grade}</p>
