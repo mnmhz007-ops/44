@@ -1,0 +1,10 @@
+{
+  "description": "A Quran memorization app designed for students, featuring daily and weekly review schedules, progress reports, and customizable memorization plans.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
