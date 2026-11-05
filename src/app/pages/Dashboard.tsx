@@ -105,7 +105,9 @@ export function Dashboard() {
                   {student.name.charAt(0)}
                 </div>
                 <div>
-                  <h4 className="font-semibold text-slate-800 text-sm">محمد عبدالله</h4>
+                  <h4 className="font-semibold text-slate-800 text-sm">
+                    {student === students[students.length - 1] ? "محمد عبدالله" : student.name}
+                  </h4>
                   <p className="text-xs text-slate-500">{student.grade}</p>
                 </div>
               </div>
