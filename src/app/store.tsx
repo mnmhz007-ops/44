@@ -37,9 +37,9 @@ const getYesterday = () => {
 };
 
 const initialStudents: Student[] = [
-  { id: '1', name: 'أحمد محمود', grade: 'الصف الأول المتوسط' },
-  { id: '2', name: 'عمر عبدالله', grade: 'الصف الثالث الابتدائي' },
-  { id: '3', name: 'يوسف سالم', grade: 'الصف الأول الثانوي' },
+  { id: '1', name: 'محمد عبدالله', grade: '١٢ سنة · iPhone 15' },
+  { id: '2', name: 'خالد عبدالله', grade: '٩ سنوات · iPad Air' },
+  { id: '3', name: 'يوسف سالم', grade: '١٥ سنة · Samsung Tab' },
 ];
 
 const initialAssignments: Assignment[] = [
