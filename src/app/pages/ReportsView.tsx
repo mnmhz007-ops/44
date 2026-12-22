@@ -1,190 +1,138 @@
 import { useState } from "react";
-import { useAppStore, AssignmentType } from "../store";
-import { FileText, Calendar, Filter, CheckCircle, Circle, Download } from "lucide-react";
-import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
-import { ar } from "date-fns/locale";
+import {
+  Ban,
+  CalendarDays,
+  CheckCircle2,
+  Download,
+  Filter,
+  Globe2,
+  MonitorSmartphone,
+  ShieldAlert,
+  TrendingDown,
+} from "lucide-react";
+import { useAppStore } from "../store";
 
-type ReportType = "weekly" | "monthly";
-
-const TYPE_LABELS: Record<AssignmentType, string> = {
-  revision_daily: "مراجعة يومية",
-  memorization_daily: "حفظ يومي",
-  memorization_weekly: "حفظ أسبوعي",
-};
+const reports = [
+  { child: "محمد عبدالله", type: "محاولة محجوبة", detail: "unsafe-games.com", category: "ألعاب غير مناسبة", time: "اليوم، ٤:٢٠ م", status: "محظور" },
+  { child: "خالد عبدالله", type: "تطبيق مستخدم", detail: "YouTube Kids", category: "ترفيه آمن", time: "اليوم، ٣:٤٥ م", status: "مسموح" },
+  { child: "محمد عبدالله", type: "محاولة محجوبة", detail: "unknown-chat.net", category: "محادثات مجهولة", time: "اليوم، ١:١٠ م", status: "محظور" },
+  { child: "يوسف سالم", type: "موقع تمت زيارته", detail: "wikipedia.org", category: "تعليم", time: "أمس، ٨:٣٠ م", status: "مسموح" },
+  { child: "خالد عبدالله", type: "انتهاء الوقت", detail: "اكتمل الحد اليومي", category: "الحدود الزمنية", time: "أمس، ٧:٠٠ م", status: "تنبيه" },
+];
 
 export function ReportsView() {
-  const { students, assignments } = useAppStore();
-  const [reportType, setReportType] = useState<ReportType>("weekly");
-  const [selectedStudent, setSelectedStudent] = useState<string>("all");
+  const { students } = useAppStore();
+  const [selectedChild, setSelectedChild] = useState("الكل");
+  const [selectedStatus, setSelectedStatus] = useState("الكل");
 
-  const today = new Date();
-  
-  let startDate: Date;
-  let endDate: Date;
-
-  if (reportType === "weekly") {
-    // Start of the week (Saturday for many Arab countries, but date-fns defaults to Sunday, let's use default or just subtract 7 days)
-    startDate = startOfWeek(today, { weekStartsOn: 6 }); // Starts on Saturday
-    endDate = endOfWeek(today, { weekStartsOn: 6 });
-  } else {
-    startDate = startOfMonth(today);
-    endDate = endOfMonth(today);
-  }
-
-  const filteredAssignments = assignments.filter((a) => {
-    const assignDate = new Date(a.date);
-    const inRange = isWithinInterval(assignDate, { start: startDate, end: endDate });
-    const isStudentMatch = selectedStudent === "all" || a.studentId === selectedStudent;
-    return inRange && isStudentMatch;
-  });
-
-  const completed = filteredAssignments.filter((a) => a.status === "completed").length;
-  const total = filteredAssignments.length;
-  const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
-
-  const handlePrint = () => {
-    window.print();
-  };
+  const filteredReports = reports.filter(
+    (report) =>
+      (selectedChild === "الكل" || report.child === selectedChild) &&
+      (selectedStatus === "الكل" || report.status === selectedStatus),
+  );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
+    <div className="mx-auto max-w-[1440px] space-y-6 pb-8">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800">تقارير الإنجاز</h2>
-          <p className="text-slate-500 mt-1">عرض ومتابعة تقارير الطلاب الأسبوعية والشهرية</p>
+          <h2 className="text-2xl font-bold text-slate-900">التقارير والنشاط</h2>
+          <p className="mt-1 text-sm text-slate-500">ملخص شامل لاستخدام الأجهزة ومحاولات الوصول المحجوبة.</p>
         </div>
         <button
-          onClick={handlePrint}
-          className="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors shadow-sm inline-flex items-center gap-2"
+          onClick={() => window.print()}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#173f46] px-5 py-3 text-sm font-bold text-white print:hidden"
         >
-          <Download className="w-5 h-5" />
-          <span>طباعة التقرير</span>
+          <Download className="h-4 w-4" />
+          تصدير التقرير
         </button>
       </div>
 
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-4 items-center print:hidden">
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <Filter className="w-5 h-5 text-slate-400" />
-          <span className="font-medium text-slate-700">تصفية حسب:</span>
-        </div>
-        
-        <select
-          value={reportType}
-          onChange={(e) => setReportType(e.target.value as ReportType)}
-          className="border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none w-full md:w-48 bg-slate-50"
-        >
-          <option value="weekly">تقرير أسبوعي</option>
-          <option value="monthly">تقرير شهري</option>
-        </select>
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: "إجمالي وقت الشاشة", value: "١٨س ٤٥د", note: "أقل ١٢٪ من الأسبوع الماضي", icon: MonitorSmartphone, color: "text-cyan-700 bg-cyan-50" },
+          { label: "محاولات محجوبة", value: "١٢", note: "تم حجبها جميعاً", icon: ShieldAlert, color: "text-rose-600 bg-rose-50" },
+          { label: "مواقع آمنة", value: "٤٧", note: "خلال آخر ٧ أيام", icon: Globe2, color: "text-sky-600 bg-sky-50" },
+          { label: "تحسن الاستخدام", value: "١٢٪", note: "انخفاض وقت الشاشة", icon: TrendingDown, color: "text-emerald-700 bg-emerald-50" },
+        ].map((item) => (
+          <article key={item.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-xs font-semibold text-slate-400">{item.label}</p>
+                <p className="mt-2 text-2xl font-bold text-slate-900">{item.value}</p>
+              </div>
+              <div className={`rounded-xl p-3 ${item.color}`}><item.icon className="h-5 w-5" /></div>
+            </div>
+            <p className="mt-4 border-t border-slate-100 pt-3 text-[11px] text-slate-400">{item.note}</p>
+          </article>
+        ))}
+      </section>
 
-        <select
-          value={selectedStudent}
-          onChange={(e) => setSelectedStudent(e.target.value)}
-          className="border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none w-full md:w-64 bg-slate-50"
-        >
-          <option value="all">جميع الطلاب</option>
-          {students.map((s) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
-      </div>
-
-      <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 print:shadow-none print:border-none print:p-0">
-        <div className="text-center mb-8 pb-8 border-b border-slate-200">
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">
-            {reportType === "weekly" ? "التقرير الأسبوعي" : "التقرير الشهري"} 
-            {selectedStudent !== "all" && ` - للطالب ${students.find(s => s.id === selectedStudent)?.name}`}
-          </h1>
-          <p className="text-slate-500 flex items-center justify-center gap-2">
-            <Calendar className="w-4 h-4" />
-            من {format(startDate, 'dd MMMM yyyy', { locale: ar })} إلى {format(endDate, 'dd MMMM yyyy', { locale: ar })}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-          <div className="bg-emerald-50 p-6 rounded-xl border border-emerald-100 text-center">
-            <h4 className="text-emerald-800 font-semibold mb-2">المهام المنجزة</h4>
-            <p className="text-4xl font-bold text-emerald-600">{completed}</p>
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h3 className="font-bold text-slate-900">سجل النشاط والحماية</h3>
+            <p className="mt-1 text-xs text-slate-400">آخر الأحداث المسجلة على أجهزة الأبناء</p>
           </div>
-          <div className="bg-amber-50 p-6 rounded-xl border border-amber-100 text-center">
-            <h4 className="text-amber-800 font-semibold mb-2">قيد الانتظار</h4>
-            <p className="text-4xl font-bold text-amber-600">{total - completed}</p>
-          </div>
-          <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 text-center">
-            <h4 className="text-blue-800 font-semibold mb-2">نسبة الإنجاز</h4>
-            <p className="text-4xl font-bold text-blue-600">{percentage}%</p>
+          <div className="flex flex-col gap-2 sm:flex-row print:hidden">
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 px-3">
+              <Filter className="h-4 w-4 text-slate-400" />
+              <select value={selectedChild} onChange={(event) => setSelectedChild(event.target.value)} className="bg-transparent py-2.5 text-xs outline-none">
+                <option>الكل</option>
+                <option>محمد عبدالله</option>
+                <option>خالد عبدالله</option>
+                {students.length > 2 && <option>يوسف سالم</option>}
+              </select>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 px-3">
+              <CalendarDays className="h-4 w-4 text-slate-400" />
+              <select value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)} className="bg-transparent py-2.5 text-xs outline-none">
+                <option>الكل</option>
+                <option>محظور</option>
+                <option>مسموح</option>
+                <option>تنبيه</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
-          <FileText className="w-6 h-6 text-emerald-600" />
-          تفاصيل المقررات
-        </h3>
-
-        {filteredAssignments.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-right text-sm">
-              <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
-                <tr>
-                  <th className="px-6 py-4">التاريخ</th>
-                  {selectedStudent === "all" && <th className="px-6 py-4">الطالب</th>}
-                  <th className="px-6 py-4">النوع</th>
-                  <th className="px-6 py-4">السورة</th>
-                  <th className="px-6 py-4">المقدار</th>
-                  <th className="px-6 py-4 text-center">الحالة</th>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-right text-sm">
+            <thead className="bg-slate-50 text-xs text-slate-400">
+              <tr>
+                <th className="px-5 py-4 font-semibold">الابن</th>
+                <th className="px-5 py-4 font-semibold">نوع النشاط</th>
+                <th className="px-5 py-4 font-semibold">التفاصيل</th>
+                <th className="px-5 py-4 font-semibold">التصنيف</th>
+                <th className="px-5 py-4 font-semibold">الوقت</th>
+                <th className="px-5 py-4 font-semibold">الحالة</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredReports.map((report) => (
+                <tr key={`${report.child}-${report.time}`} className="hover:bg-slate-50/60">
+                  <td className="px-5 py-4 font-bold text-slate-800">{report.child}</td>
+                  <td className="px-5 py-4 text-slate-600">{report.type}</td>
+                  <td dir={report.detail.includes(".") ? "ltr" : "rtl"} className="px-5 py-4 text-right font-semibold text-slate-700">{report.detail}</td>
+                  <td className="px-5 py-4 text-slate-500">{report.category}</td>
+                  <td className="px-5 py-4 text-xs text-slate-400">{report.time}</td>
+                  <td className="px-5 py-4">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                      report.status === "محظور"
+                        ? "bg-rose-50 text-rose-600"
+                        : report.status === "مسموح"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-amber-50 text-amber-700"
+                    }`}>
+                      {report.status === "محظور" ? <Ban className="h-3 w-3" /> : <CheckCircle2 className="h-3 w-3" />}
+                      {report.status}
+                    </span>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredAssignments.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((assignment) => {
-                  const studentName = students.find(s => s.id === assignment.studentId)?.name || 'مجهول';
-                  return (
-                    <tr key={assignment.id} className="hover:bg-slate-50/50">
-                      <td className="px-6 py-4 whitespace-nowrap">{assignment.date}</td>
-                      {selectedStudent === "all" && (
-                        <td className="px-6 py-4 font-medium text-slate-800">{studentName}</td>
-                      )}
-                      <td className="px-6 py-4">
-                        <span className={`text-xs px-2 py-1 rounded-md font-bold
-                          ${assignment.type === 'revision_daily' ? 'bg-blue-100 text-blue-700' : 
-                            assignment.type === 'memorization_weekly' ? 'bg-purple-100 text-purple-700' : 
-                            'bg-emerald-100 text-emerald-700'}`}
-                        >
-                          {TYPE_LABELS[assignment.type]}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 font-medium">
-                        <div className="flex flex-wrap gap-1.5 justify-end">
-                          {assignment.surah.split("، ").map((s, idx) => (
-                            <span key={idx} className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-xs font-bold border border-slate-200">
-                              {s}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-slate-600">{assignment.amount}</td>
-                      <td className="px-6 py-4 text-center">
-                        {assignment.status === "completed" ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full text-xs font-bold">
-                            <CheckCircle className="w-4 h-4" /> منجز
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-1 rounded-full text-xs font-bold">
-                            <Circle className="w-4 h-4" /> غير منجز
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="text-center py-10 text-slate-500 bg-slate-50 rounded-xl border border-slate-100">
-            لا يوجد بيانات مسجلة في هذه الفترة
-          </div>
-        )}
-      </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }
